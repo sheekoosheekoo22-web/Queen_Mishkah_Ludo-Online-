@@ -584,7 +584,7 @@ async function movePiece(pi,k){
   for(const p of steps){
     if(epoch!==gameEpoch)return;
     state[pi][k]=p;draw();sfx(p===steps[steps.length-1]?"land":"move");if(p===52&&old<52)sfx("lane");
-    await sleep(anim?190:90);
+    await sleep(anim?141:67);
     if(epoch!==gameEpoch)return;
   }
   if(epoch!==gameEpoch)return;
@@ -599,7 +599,7 @@ async function movePiece(pi,k){
     else if(active.filter(x=>!ranks.includes(x)).length<=1){active.filter(x=>!ranks.includes(x)).forEach(x=>ranks.push(x));return finishGame()}
   }
   const bonus=rollValue===6||hits.length>0||dest===57;
-  await sleep(anim?140:0);if(epoch!==gameEpoch)return;
+  await sleep(anim?104:0);if(epoch!==gameEpoch)return;
   nextTurn(bonus);
 }
 function nextTurn(bonus){
@@ -1635,6 +1635,7 @@ for(var p=0;p<4;p++){(function(p){var d=document.createElement("div");d.classNam
   else{var x=document.getElementById("stkBtn");if(x)x.click()}};
  var nn=document.createElement('span');nn.className='qpN';d.appendChild(nn);d.appendChild(b);W.appendChild(d);docks.push(d)})(p)}
 function sync(){try{
+ var KC=["red","green","yellow","blue"];docks.forEach(function(d,p){var t=document.querySelector("#board .token."+KC[p]);if(t){var c=getComputedStyle(t).getPropertyValue("--pc").trim();if(c&&d.style.getPropertyValue("--pc")!==c)d.style.setProperty("--pc",c)}});
  var ga=document.getElementById("gameApp"),open=!!(ga&&ga.classList.contains("gameOpen")),onl=!!(window.ONL&&ONL.on),act=(typeof active!=="undefined")?active:[0,1,2,3];
  docks.forEach(function(d,p){var show=open&&act.indexOf(p)>=0&&(!onl||true),mine=!onl||p===ONL.my,v=show?"flex":"none";if(d.style.display!==v)d.style.display=v;
   d.classList.toggle('oth',!mine);var nm=d.querySelector('.qpN');if(!mine){var n=(ONL.names&&ONL.names[p])||'';n=String(n).slice(0,9);if(nm.textContent!==n)nm.textContent=n}
@@ -3177,7 +3178,7 @@ background:conic-gradient(var(--fc) var(--p),#ffffffcc 0);box-shadow:0 2px 6px #
 .lastRing{position:absolute;z-index:6;width:6.666%;height:6.666%;border:3px dashed #ff4d88;border-radius:30%;pointer-events:none;box-shadow:0 0 10px #ff4d88aa;animation:v5ring .6s ease-in-out infinite alternate}
 #board .token{transition:left .15s linear,top .15s linear,transform .16s!important}
 body[data-skin] #board .token.hop{animation:v5step .14s ease-out!important}
-#board .token.fly{transition:left .6s cubic-bezier(.25,1.35,.45,1),top .6s cubic-bezier(.25,1.35,.45,1),transform .2s!important;z-index:80!important;animation:v5flyspin .6s ease-out}
+#board .token.fly{transition:left .44s cubic-bezier(.25,1.35,.45,1),top .44s cubic-bezier(.25,1.35,.45,1),transform .15s!important;z-index:80!important;animation:v5flyspin .44s ease-out}
 @keyframes v5flyspin{0%{scale:1.5;rotate:0deg}60%{scale:1.7;rotate:200deg}100%{scale:1.16;rotate:360deg}}
 </style>
 <script id="v5-js">
@@ -3420,7 +3421,7 @@ html body .turnDock:not(.computerTurn):not(#_){animation:qmDock .7s ease-in-out 
 html body #board:not(#_){contain:layout paint style}
 html body #board .token:not(#_){contain:layout style}
 html body #board .cell:not(#_){transition:none!important}
-html body #board .token:not(.fly):not(#_){transition:left .2s ease-in-out,top .2s ease-in-out,transform .16s!important}
+html body #board .token:not(.fly):not(#_){transition:left .15s ease-in-out,top .15s ease-in-out,transform .12s!important}
 </style>
 <script id="perf-v51-js">
 (function(){
@@ -3552,7 +3553,7 @@ html body #board .crownWin:not(#_) .rk{
   try{["v15-skin-shapes","v16-3d","v19-feminine","bat-v2","bat-v3"].forEach(function(id){var e=document.getElementById(id);if(e)document.head.appendChild(e)})}catch(e){}
 })();</script>
 <style id="fix-v59-css">
-html body.qfast #board .token:not(.fly):not(#_):not(#_){transition:left .08s linear,top .08s linear,transform .08s!important}
+html body.qfast #board .token:not(.fly):not(#_):not(#_){transition:left .06s linear,top .06s linear,transform .06s!important}
 #installBtn{display:none;width:100%;margin:10px 0 0;padding:12px;border-radius:14px;font-weight:800;cursor:pointer;color:#fff;background:linear-gradient(145deg,#70419a,#3c225e);border:1px solid #f6d17a88}
 </style>
 <script id="fix-v59-js">(function(){
@@ -3721,7 +3722,8 @@ function build(){
   document.body.appendChild(p);
   var h=p.querySelector(".sh span"),g=p.querySelector(".sg");
   h.textContent=T("ستيكرات","Stickers");b.title=T("ستيكرات","Stickers");
-  function open(on){if(on&&!g.firstChild)fill();p.classList.toggle("on",on);if(on)h.textContent=T("ستيكرات","Stickers")}
+  function place(){var dk=document.querySelector('.qpd[data-p="'+window.QSTK.owner+'"]'),r=dk&&dk.getBoundingClientRect(),H=window.innerHeight;p.style.left=p.style.right="0";if(!r||!r.width){p.style.top="auto";p.style.bottom="0";p.style.borderRadius="14px 14px 0 0";p.style.maxHeight="min(60vh,420px)";return}var top=(r.top+r.height/2)<H/2;if(top){p.style.bottom="auto";p.style.top=Math.round(r.bottom+8)+"px";p.style.maxHeight=Math.max(160,Math.min(420,H-r.bottom-20))+"px"}else{p.style.top="auto";p.style.bottom=Math.round(H-r.top+8)+"px";p.style.maxHeight=Math.max(160,Math.min(420,r.top-20))+"px"}p.style.borderRadius="14px"}
+  function open(on){if(on&&!g.firstChild)fill();if(on)place();p.classList.toggle("on",on);if(on)h.textContent=T("ستيكرات","Stickers")}
   b.onclick=function(ev){ev.stopPropagation();open(!p.classList.contains("on"))};
   p.querySelector(".sh button").onclick=function(){open(false)};
   p.addEventListener("click",function(ev){ev.stopPropagation()});
@@ -4314,7 +4316,8 @@ document.body.appendChild(cp);
 var cH=cp.querySelector(".ch-h span"),cL=cp.querySelector(".ch-l"),cE=cp.querySelector(".ch-e"),cI=cp.querySelector("input"),cN=cp.querySelector(".nt"),cS=cp.querySelector(".sd");
 cH.textContent=T("الشات","Chat");cI.placeholder=T("اكتبي رسالة…","Type a message…");
 function badge(){var b=cb.querySelector("b");b.textContent=CH.unread;b.style.display=CH.unread?"block":"none"}
-function chatOpen(on){CH.open=on;cp.classList.toggle("on",on);if(on){CH.unread=0;badge();cL.scrollTop=cL.scrollHeight}}
+function chatPlace(){try{var o=(window.QSTK&&QSTK.owner!=null)?QSTK.owner:ONL.my,dk=document.querySelector('.qpd[data-p="'+o+'"]'),r=dk&&dk.getBoundingClientRect(),H=window.innerHeight;if(!r||!r.width){cp.style.top="auto";cp.style.bottom="0";cp.style.height="";cp.style.borderRadius="14px 14px 0 0";return}var top=(r.top+r.height/2)<H/2,hh=Math.min(430,H*.62);if(top){var av=H-r.bottom-16;cp.style.bottom="auto";cp.style.top=Math.round(r.bottom+8)+"px";cp.style.height=Math.max(220,Math.min(hh,av))+"px"}else{var av2=r.top-16;cp.style.top="auto";cp.style.bottom=Math.round(H-r.top+8)+"px";cp.style.height=Math.max(220,Math.min(hh,av2))+"px"}cp.style.borderRadius="14px"}catch(e){}}
+function chatOpen(on){CH.open=on;if(on)chatPlace();cp.classList.toggle("on",on);if(on){CH.unread=0;badge();cL.scrollTop=cL.scrollHeight}}
 cb.onclick=function(){chatOpen(!CH.open)};
 cp.querySelector(".ch-h button").onclick=function(){chatOpen(false)};
 function addMsg(d,mine){
@@ -4868,5 +4871,6 @@ new MutationObserver(qmRaf(fix)).observe(document.documentElement,{childList:tru
 function fix(){try{if(!document.body.dataset.qt)return;[].forEach.call(document.querySelectorAll("#startScreen .startMode,#dailyBtn"),function(b){if(b.dataset.k3)return;b.dataset.k3=1;var a=["--p1","--p2"];if(b.id==="onlStartBtn")a=["--b1","--b2"];else if(b.id==="dailyBtn")a=["--r1","--r2"];P(b,"background",GL+"linear-gradient(180deg,var("+a[0]+"),var("+a[1]+")) padding-box,var(--fr) border-box");P(b,"border","4px solid transparent");P(b,"border-radius","16px");P(b,"color","#fff");P(b,"-webkit-text-fill-color","#fff")})}catch(x){}}
 new MutationObserver(qmRaf(fix)).observe(document.documentElement,{childList:true,subtree:true});window.addEventListener("load",function(){fix();setTimeout(fix,900)});fix()})();</script>
 <style id="no-install">html body #installBtn,html body button#installBtn{display:none!important}</style>
+<style id="ctl-center">html body .app.gameOpen .controls:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) #undoBtn{position:absolute!important;left:calc(50% - 28px)!important;right:auto!important;top:50%!important;transform:translate(-50%,-50%)!important}html body .app.gameOpen .controls:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)>.menuBtn{position:absolute!important;left:calc(50% + 28px)!important;right:auto!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important;order:0!important;z-index:2}</style>
 </body>
 </html>

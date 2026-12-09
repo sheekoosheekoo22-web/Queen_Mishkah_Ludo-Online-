@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head><style id="qm-wait-css">html.qmWait #introSplash{visibility:hidden!important}html.qmWait,html.qmWait body{background:#210614!important}</style><script id="qm-wait-js">document.documentElement.classList.add("qmWait");window.qmReady=function(){document.documentElement.classList.remove("qmWait")};setTimeout(qmReady,4000);document.addEventListener("DOMContentLoaded",qmReady);</script>
+<head><style id="qm-wait-css">html.qmWait #introSplash{visibility:hidden!important}html.qmWait,html.qmWait body{background:var(--qmw,#210614)!important}</style><script id="qm-wait-js">document.documentElement.classList.add("qmWait");try{var _t=localStorage.getItem("qml_qt3"),_m={royal:"#4d0f2c",wood:"#4a2a16",princess:"#8a1f6c",knights:"#3a0a22",kawaii:"#ffc2d8",txt:"#2a58b8",onepiece:"#2a6fa0",cyber:"#1a0a45"};if(_m[_t])document.documentElement.style.setProperty("--qmw",_m[_t])}catch(e){}window.qmReady=function(){document.documentElement.classList.remove("qmWait")};setTimeout(qmReady,4000);document.addEventListener("DOMContentLoaded",qmReady);</script>
 <script id="qml-dbg">(function(){
 var errs=[],box=null;
 function add(m){m=String(m).slice(0,140);if(errs.indexOf(m)<0){errs.push(m);if(errs.length>3)errs.shift()}}
@@ -4613,10 +4613,13 @@ setInterval(function(){
   bar.innerHTML='<span>فيه نسخة جديدة من اللعبة</span><b>اضغط للتحديث</b>';
   (document.body||document.documentElement).appendChild(bar);
   var newEtag=null,reloading=false;
-  function show(){bar.className="show"}
+  function show(){if(recent())return;bar.className="show"}
+  function recent(){try{return Date.now()-(+localStorage.getItem("qml_upd_at")||0)<180000}catch(e){return false}}
+  function saveSig(){try{return fetch(location.pathname,{method:"HEAD",cache:"no-store"}).then(function(r){var s=r.headers.get("etag")||r.headers.get("last-modified")||"";if(s)localStorage.setItem("qml_etag",s)}).catch(function(){})}catch(e){return Promise.resolve()}}
   function applyUpdate(){
     if(reloading)return;reloading=true;
-    try{if(newEtag)localStorage.setItem("qml_etag",newEtag)}catch(e){}
+    try{localStorage.setItem("qml_upd_at",String(Date.now()));if(newEtag)localStorage.setItem("qml_etag",newEtag)}catch(e){}
+    saveSig();
     var done=false;function go(){if(done)return;done=true;setTimeout(function(){location.reload()},200)}
     setTimeout(go,8000);
     navigator.serviceWorker.addEventListener("message",function(e){if(e.data==="REFRESHED")go()});
@@ -4647,11 +4650,11 @@ setInterval(function(){
     fetch(location.pathname,{method:"HEAD",cache:"no-store"}).then(function(r){
       var s=sig(r);if(!s)return;
       var old=null;try{old=localStorage.getItem("qml_etag")}catch(e){}
-      if(!old){try{localStorage.setItem("qml_etag",s)}catch(e){}return}
+      if(!old||recent()){try{localStorage.setItem("qml_etag",s)}catch(e){}return}
       if(old!==s){newEtag=s;show()}
     }).catch(function(){});
   }
-  addEventListener("load",function(){setTimeout(check,3000)});
+  addEventListener("load",function(){if(recent())saveSig();setTimeout(check,3000)});
   document.addEventListener("visibilitychange",function(){if(!document.hidden)check()});
   setInterval(check,10*60*1000);
 })();

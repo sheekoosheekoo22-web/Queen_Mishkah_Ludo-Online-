@@ -4614,13 +4614,19 @@ setInterval(function(){
   var bar=document.createElement("div");bar.id="qmlUpd";
   bar.innerHTML='<span>فيه نسخة جديدة من اللعبة</span><b>اضغط للتحديث</b>';
   (document.body||document.documentElement).appendChild(bar);
-  var newEtag=null,reloading=false;
-  function show(){if(recent())return;bar.className="show"}
-  function recent(){try{return Date.now()-(+localStorage.getItem("qml_upd_at")||0)<180000}catch(e){return false}}
-  function saveSig(){try{return fetch(location.pathname,{method:"HEAD",cache:"no-store"}).then(function(r){var s=r.headers.get("etag")||r.headers.get("last-modified")||"";if(s)localStorage.setItem("qml_etag",s)}).catch(function(){})}catch(e){return Promise.resolve()}}
+  var newSig=null,reloading=false,KEY="qml_sigs";
+  function show(){bar.className="show"}
+  function recent(){try{return Date.now()-(+localStorage.getItem("qml_upd_at")||0)<600000}catch(e){return false}}
+  /* قائمة التواقيع اللي شفناها قبل كده — لو السيرفر رجّع توقيع معروف ما نطلع رسالة */
+  function known(){try{var a=JSON.parse(localStorage.getItem(KEY)||"[]");var o=localStorage.getItem("qml_etag");if(o&&a.indexOf(o)<0)a.push(o);return a}catch(e){return []}}
+  function remember(s){try{if(!s)return;var a=known().filter(function(x){return x!==s});a.push(s);localStorage.setItem(KEY,JSON.stringify(a.slice(-10)));localStorage.setItem("qml_etag",s)}catch(e){}}
+  function sig(r){return r.headers.get("etag")||r.headers.get("last-modified")||""}
+  function head(){return fetch(location.pathname,{method:"HEAD",cache:"no-store"})}
+  function saveSig(){try{return head().then(function(r){remember(sig(r))}).catch(function(){})}catch(e){return Promise.resolve()}}
   function applyUpdate(){
     if(reloading)return;reloading=true;
-    try{localStorage.setItem("qml_upd_at",String(Date.now()));if(newEtag)localStorage.setItem("qml_etag",newEtag)}catch(e){}
+    try{localStorage.setItem("qml_upd_at",String(Date.now()))}catch(e){}
+    remember(newSig);
     saveSig();
     var done=false;function go(){if(done)return;done=true;setTimeout(function(){location.reload()},200)}
     setTimeout(go,8000);
@@ -4633,30 +4639,29 @@ setInterval(function(){
   }
   bar.onclick=applyUpdate;
 
-  /* 1) تحديث ملف sw.js نفسه */
+  /* الفحص الوحيد اللي يظهر الرسالة: توقيع الصفحة على السيرفر جديد فعلاً (ما شفناه قبل) */
+  function check(){
+    if(!navigator.onLine)return;
+    head().then(function(r){
+      var s=sig(r);if(!s)return;
+      var k=known();
+      if(!k.length||recent()){remember(s);return}
+      if(k.indexOf(s)<0){newSig=s;show()}
+    }).catch(function(){});
+  }
+
+  /* تحديث ملف sw.js نفسه — بس ما نعرض الرسالة بسببه، نعمل الفحص أعلاه */
   navigator.serviceWorker.register("sw.js").then(function(reg){
-    if(reg.waiting&&navigator.serviceWorker.controller)show();
     reg.addEventListener("updatefound",function(){
       var w=reg.installing;if(!w)return;
       w.addEventListener("statechange",function(){
-        if(w.state==="installed"&&navigator.serviceWorker.controller)show();
+        if(w.state==="installed"&&navigator.serviceWorker.controller)check();
       });
     });
     setInterval(function(){reg.update().catch(function(){})},30*60*1000);
   }).catch(function(){});
 
-  /* 2) مقارنة نسخة الصفحة على السيرفر بالنسخة اللي فتحتها (تلقائي بدون ما تغيّر رقم) */
-  function sig(r){return r.headers.get("etag")||r.headers.get("last-modified")||""}
-  function check(){
-    if(!navigator.onLine)return;
-    fetch(location.pathname,{method:"HEAD",cache:"no-store"}).then(function(r){
-      var s=sig(r);if(!s)return;
-      var old=null;try{old=localStorage.getItem("qml_etag")}catch(e){}
-      if(!old||recent()){try{localStorage.setItem("qml_etag",s)}catch(e){}return}
-      if(old!==s){newEtag=s;show()}
-    }).catch(function(){});
-  }
-  addEventListener("load",function(){if(recent())saveSig();setTimeout(check,3000)});
+  addEventListener("load",function(){setTimeout(check,3000)});
   document.addEventListener("visibilitychange",function(){if(!document.hidden)check()});
   setInterval(check,10*60*1000);
 })();

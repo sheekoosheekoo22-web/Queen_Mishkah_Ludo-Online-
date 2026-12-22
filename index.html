@@ -586,7 +586,7 @@ async function movePiece(pi,k){
   for(const p of steps){
     if(epoch!==gameEpoch)return;
     state[pi][k]=p;draw();sfx(p===steps[steps.length-1]?"land":"move");if(p===52&&old<52)sfx("lane");
-    await sleep(anim&&(window.QSPEED||1)<1?150:125);
+    await sleep(anim&&(window.QSPEED||1)<1?150:120);
     if(epoch!==gameEpoch)return;
   }
   if(epoch!==gameEpoch)return;
@@ -5182,7 +5182,7 @@ function place(){
 setInterval(place,300);
 })();</script>
 <style id="fit-v2">
-html body #gameApp #board .token:not(.fly){transition:left .1s linear,top .1s linear,transform .2s!important}
+html body #gameApp #board .token:not(.fly){transition:left .116s linear,top .116s linear!important;will-change:left,top}
 @media (orientation:portrait) and (max-width:900px){
 html body #gameApp header.top{max-height:78px!important;min-height:0!important;padding-block:6px!important;box-sizing:border-box!important;overflow:hidden!important}
 html body #gameApp header.top :is(h1,h2,.brandTitle,.title){font-size:.9rem!important;line-height:1.2!important;margin:0!important}
@@ -5201,12 +5201,13 @@ function fit(){
   var room=document.documentElement.clientHeight-(wr.top+scrollY)-below-4;
   /* framed themes may bleed 1.5% per side: only the transparent edge of the frame image */
   var W=Math.floor(Math.max(260,Math.min(vw*bleed,room/ratio))),H=Math.floor(W*ratio),key=W+"x"+H+"x"+vw;
-  if(key===last&&Math.abs(wr.width-W)<2&&Math.abs(wr.height-H)<2)return;
+  var p=last.split("x");if(last&&+p[2]===vw&&Math.abs(W-p[0])<4&&Math.abs(H-p[1])<4&&Math.abs(w.offsetWidth-p[0])<2&&Math.abs(w.offsetHeight-p[1])<2)return;
   last=key;
   [["width",W+"px"],["max-width","none"],["height",H+"px"],["margin-inline","calc(50% - "+W/2+"px)"]].forEach(function(p){w.style.setProperty(p[0],p[1],"important")});
   if(state&&state[3])draw();
 }
 addEventListener("resize",fit);setInterval(fit,300);
 })();</script>
+<style id="lite-v1">html body #gameApp #board .token:not(#_):not(#_):not(#_),html body #gameApp #board .token:not(#_):not(#_):not(#_) *,html body #gameApp #board .token:not(#_):not(#_):not(#_)::before{filter:none!important;animation:none!important}html body #gameApp #board .token.selectable:not(#_):not(#_):not(#_){outline:3px solid #ffd34d!important;border-radius:50%!important}</style>
 </body>
 </html>

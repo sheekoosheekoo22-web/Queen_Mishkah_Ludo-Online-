@@ -5076,5 +5076,28 @@ chooseAI=function(pi,r){
 };
 })();
 </script>
+
+<script id="look-in-match">(function(){
+var mb=document.querySelector(".controls .menuBtn");if(!mb)return;
+mb.addEventListener("click",function(){
+  var box=document.querySelector("#modalBtns");if(!box)return;
+  var b=document.createElement("button");b.type="button";
+  b.textContent=currentLanguage==="en"?"Theme & pieces":"الثيم والحجارة";
+  b.onclick=openLook;box.appendChild(b);
+});
+function openLook(){
+  var en=currentLanguage==="en";
+  showModal(en?"Theme & pieces":"الثيم والحجارة","",[[en?"Back to match":"رجوع للمباراة","primary",hideModal]]);
+  var box=document.querySelector("#modalText");
+  [[".qtSel",en?"Game theme":"ثيم اللعبة"],["#themeSel",en?"Board color":"لون اللوح"],["#skinSel",en?"Piece style":"شكل الحجارة"]].forEach(function(x){
+    var src=document.querySelector(x[0]);if(!src)return;
+    var l=document.createElement("label"),c=src.cloneNode(true);
+    l.style.cssText="display:grid;gap:4px;margin:8px 0";c.removeAttribute("id");c.className="";c.value=src.value;
+    c.style.cssText="padding:10px;border-radius:10px;font:inherit;background:#fff;color:#2a1740";
+    c.onchange=function(){src.value=c.value;src.dispatchEvent(new Event("change",{bubbles:true}));draw()};
+    l.append(x[1],c);box.appendChild(l);
+  });
+}
+})();</script>
 </body>
 </html>

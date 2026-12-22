@@ -586,7 +586,7 @@ async function movePiece(pi,k){
   for(const p of steps){
     if(epoch!==gameEpoch)return;
     state[pi][k]=p;draw();sfx(p===steps[steps.length-1]?"land":"move");if(p===52&&old<52)sfx("lane");
-    await sleep(anim?((window.QSPEED||1)<1?141:72):67);
+    await sleep(anim&&(window.QSPEED||1)<1?150:125);
     if(epoch!==gameEpoch)return;
   }
   if(epoch!==gameEpoch)return;
@@ -825,7 +825,7 @@ const translations={
 };
 function tr(k){return translations[currentLanguage][k]||k}
 function trf(k,o){return tr(k).replace(/\{(\w+)\}/g,(m,x)=>o[x]??m)}
-function applyLanguage(lang){if($("#languageSelect"))$("#languageSelect").value=lang;if($("#startLanguage"))$("#startLanguage").value=lang;currentLanguage=lang==="en"?"en":"ar";const en=currentLanguage==="en";document.documentElement.lang=currentLanguage;document.documentElement.dir=en?"ltr":"rtl";document.body.classList.toggle("english",en);const sub=document.querySelector(".sub");if(sub)sub.textContent=tr("subtitle");const sideTitles=document.querySelectorAll(".side>.sectionTitle");if(sideTitles[0])sideTitles[0].textContent=tr("gameType");const playersTitle=document.querySelector("#players")?.parentElement?.querySelector(".sectionTitle");if(playersTitle)playersTitle.textContent=tr("players");const settingsTitle=document.querySelector("#ai")?.closest(".card")?.querySelector(".sectionTitle");if(settingsTitle)settingsTitle.textContent=tr("settings");const aiLabels=document.querySelectorAll("label.opt,label.startOption");aiLabels.forEach(l=>{const sel=l.querySelector("select");if(sel&&sel.id==="ai")l.childNodes[0].textContent=tr("computerLevel")+" ";if(sel&&sel.id==="startAi")l.childNodes[0].textContent=tr("startAi")+" ";if(sel&&sel.id==="startLanguage")l.childNodes[0].textContent=tr("language")+" ";});const animLabel=document.querySelector("#anim")?.closest("label");if(animLabel)animLabel.childNodes[0].textContent=tr("animated")+" ";const startAnim=document.querySelector("#startAnim")?.closest("label");if(startAnim)startAnim.childNodes[0].textContent=tr("startAnim")+" ";const startSound=document.querySelector("#startSound")?.closest("label");if(startSound)startSound.childNodes[0].textContent=tr("startSound")+" ";[...document.querySelectorAll("#ai option,#startAi option")].forEach(o=>o.textContent=tr(o.value));$("#new").textContent=tr("newGame");$("#rules").textContent=tr("rules");document.querySelectorAll(".startMode").forEach(b=>{const m=b.dataset.startMode;const count=m.endsWith("2")?2:m.endsWith("3")?3:4;const isComp=m[0]==="c";b.innerHTML=m==="tc"?(en?"Me & friend vs computer":"أنا وصديقي ضد الكمبيوتر"):m==="t4"?(en?"Team mode":"وضع الفريق"):tr(isComp?"vsComp":"vsLocal")+" · "+(count===2?tr("players2"):trf("playersN",{n:count}))});document.querySelectorAll(".mode").forEach(b=>{const m=b.dataset.mode;const count=m.endsWith("2")?2:m.endsWith("3")?3:4;const isComp=m[0]==="c";b.innerHTML=m==="tc"?(en?"Me & friend vs computer":"أنا وصديقي ضد الكمبيوتر"):m==="t4"?(en?"Team mode":"وضع الفريق"):tr(isComp?"vsComp":"vsLocal")+" · "+count});document.querySelectorAll("[data-mode=t4],[data-start-mode=t4]").forEach(b=>{b.innerHTML=en?"Team mode":"وضع الفريق"});document.querySelectorAll("[data-mode=tc],[data-start-mode=tc]").forEach(b=>{b.innerHTML=en?"Me & friend vs computer":"أنا وصديقي ضد الكمبيوتر"});const dockDie=$("#die");if(dockDie)dockDie.setAttribute("aria-label",en?"Roll the dice":"ارمي النرد");status();updatePlayers();}
+function applyLanguage(lang){if($("#languageSelect"))$("#languageSelect").value=lang;if($("#startLanguage"))$("#startLanguage").value=lang;currentLanguage=lang==="en"?"en":"ar";const en=currentLanguage==="en";document.documentElement.lang=currentLanguage;document.documentElement.dir=en?"ltr":"rtl";document.body.classList.toggle("english",en);const sub=document.querySelector(".sub");if(sub)sub.textContent=tr("subtitle");const sideTitles=document.querySelectorAll(".side>.sectionTitle");if(sideTitles[0])sideTitles[0].textContent=tr("gameType");const playersTitle=document.querySelector("#players")?.parentElement?.querySelector(".sectionTitle");if(playersTitle)playersTitle.textContent=tr("players");const settingsTitle=document.querySelector("#ai")?.closest(".card")?.querySelector(".sectionTitle");if(settingsTitle)settingsTitle.textContent=tr("settings");const aiLabels=document.querySelectorAll("label.opt,label.startOption");aiLabels.forEach(l=>{const sel=l.querySelector("select");if(sel&&sel.id==="ai")l.childNodes[0].textContent=tr("computerLevel")+" ";if(sel&&sel.id==="startAi")l.childNodes[0].textContent=tr("startAi")+" ";if(sel&&sel.id==="startLanguage")l.childNodes[0].textContent=tr("language")+" ";});const animLabel=document.querySelector("#anim")?.closest("label");if(animLabel)animLabel.childNodes[0].textContent=tr("animated")+" ";const startAnim=document.querySelector("#startAnim")?.closest("label");if(startAnim)startAnim.childNodes[0].textContent=tr("startAnim")+" ";const startSound=document.querySelector("#startSound")?.closest("label");if(startSound)startSound.childNodes[0].textContent=tr("startSound")+" ";[...document.querySelectorAll("#ai option,#startAi option")].forEach(o=>o.textContent=tr(o.value));$("#new").textContent=tr("newGame");$("#rules").textContent=tr("rules");document.querySelectorAll(".startMode[data-start-mode]").forEach(b=>{const m=b.dataset.startMode;const count=m.endsWith("2")?2:m.endsWith("3")?3:4;const isComp=m[0]==="c";b.innerHTML=m==="tc"?(en?"Me & friend vs computer":"أنا وصديقي ضد الكمبيوتر"):m==="t4"?(en?"Team mode":"وضع الفريق"):tr(isComp?"vsComp":"vsLocal")+" · "+(count===2?tr("players2"):trf("playersN",{n:count}))});document.querySelectorAll(".mode").forEach(b=>{const m=b.dataset.mode;const count=m.endsWith("2")?2:m.endsWith("3")?3:4;const isComp=m[0]==="c";b.innerHTML=m==="tc"?(en?"Me & friend vs computer":"أنا وصديقي ضد الكمبيوتر"):m==="t4"?(en?"Team mode":"وضع الفريق"):tr(isComp?"vsComp":"vsLocal")+" · "+count});document.querySelectorAll("[data-mode=t4],[data-start-mode=t4]").forEach(b=>{b.innerHTML=en?"Team mode":"وضع الفريق"});document.querySelectorAll("[data-mode=tc],[data-start-mode=tc]").forEach(b=>{b.innerHTML=en?"Me & friend vs computer":"أنا وصديقي ضد الكمبيوتر"});const dockDie=$("#die");if(dockDie)dockDie.setAttribute("aria-label",en?"Roll the dice":"ارمي النرد");status();updatePlayers();}
 buildBoard();showDie(1);applyLanguage("ar");$("#languageSelect").addEventListener("change",e=>{ $("#startLanguage").value=e.target.value; applyLanguage(e.target.value); });$("#startLanguage").addEventListener("change",e=>{ $("#languageSelect").value=e.target.value; applyLanguage(e.target.value); });
 window.addEventListener("load",()=>{setTimeout(()=>{const splash=$("#introSplash");if(!splash||splash.style.display==="none")return;splash.style.display="none";$("#startScreen").style.display="flex";},3300)});
 document.querySelectorAll(".startMode").forEach(b=>b.onclick=()=>openGame(b.dataset.startMode));
@@ -5180,6 +5180,33 @@ function place(){
   done=key;
 }
 setInterval(place,300);
+})();</script>
+<style id="fit-v2">
+html body #gameApp #board .token:not(.fly){transition:left .1s linear,top .1s linear,transform .2s!important}
+@media (orientation:portrait) and (max-width:900px){
+html body #gameApp header.top{max-height:78px!important;min-height:0!important;padding-block:6px!important;box-sizing:border-box!important;overflow:hidden!important}
+html body #gameApp header.top :is(h1,h2,.brandTitle,.title){font-size:.9rem!important;line-height:1.2!important;margin:0!important}
+}
+</style>
+<script id="fit-board-v2">(function(){
+var last="";
+function fit(){
+  var w=document.querySelector("#gameApp .boardWrap"),c=document.querySelector("#gameApp .controls");
+  if(!w||!c||!w.offsetWidth)return;
+  if(!matchMedia("(orientation:portrait) and (max-width:900px)").matches){
+    if(last){["width","height","max-width","margin-inline"].forEach(function(p){w.style.removeProperty(p)});last="";if(state&&state[3])draw()}return}
+  var framed=/^(kawaii|txt)$/.test(document.body.dataset.qt||""),ratio=framed?1465/1375:1,bleed={onepiece:1.08,kimetsu:1.05,cyber:1.02,txt:1.03,kawaii:1.03}[document.body.dataset.qt]||1,vw=document.documentElement.clientWidth;
+  var wr=w.getBoundingClientRect(),below=c.getBoundingClientRect().bottom-wr.bottom;
+  var ae=document.activeElement;if(last&&ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&!/checkbox|radio|button/.test(ae.type))return;
+  var room=document.documentElement.clientHeight-(wr.top+scrollY)-below-4;
+  /* framed themes may bleed 1.5% per side: only the transparent edge of the frame image */
+  var W=Math.floor(Math.max(260,Math.min(vw*bleed,room/ratio))),H=Math.floor(W*ratio),key=W+"x"+H+"x"+vw;
+  if(key===last&&Math.abs(wr.width-W)<2&&Math.abs(wr.height-H)<2)return;
+  last=key;
+  [["width",W+"px"],["max-width","none"],["height",H+"px"],["margin-inline","calc(50% - "+W/2+"px)"]].forEach(function(p){w.style.setProperty(p[0],p[1],"important")});
+  if(state&&state[3])draw();
+}
+addEventListener("resize",fit);setInterval(fit,300);
 })();</script>
 </body>
 </html>

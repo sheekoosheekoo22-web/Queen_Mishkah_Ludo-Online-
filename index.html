@@ -20,7 +20,7 @@ setInterval(function(){try{tick()}catch(z){}},1000);
 })();</script>
 
 <style id="v21-nofl">html body:not([data-qt]) #introSplash:not(#_):not(#_):not(#_){background:radial-gradient(circle at 50% 0,#7b1f48,#4a0f2a 50%,#210614)!important}html body:not([data-skin]) #introSplash>*:not(#_){visibility:hidden!important}#introSplash:not(.ready) .petal{visibility:hidden}</style><style id="v5-critical">html body{background:linear-gradient(165deg,#7fdcff 0%,#c6f4ff 26%,#fff6bf 58%,#ffc9e2 100%) fixed!important;color:#3b1d5e}html #introSplash,html .startScreen{background:linear-gradient(165deg,#74d9ff 0%,#fff2a6 55%,#ff9fcb 100%)!important}html #introSplash .introCard{background:#fff!important;border:5px solid #ffd34d!important}html .startCard{background:#ffffffee!important}</style>
-<meta charset="utf-8"><script src="images.js"></script>
+<meta charset="utf-8"><script src="images.js?v=edea7ce4"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#100b1f">
 <link rel="manifest" href="manifest.webmanifest">
@@ -4017,64 +4017,7 @@ setInterval(function(){
 #qmlUpd b{background:#f6d17a;color:#2a1245;border-radius:12px;padding:6px 14px;font-weight:800}
 @keyframes qmlUpIn{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
 </style>
-<script id="qml-update">
-(function(){
-  if(!("serviceWorker" in navigator)||!/^https?:$/.test(location.protocol))return;
-  var bar=document.createElement("div");bar.id="qmlUpd";
-  bar.innerHTML='<span>فيه نسخة جديدة من اللعبة</span><b>اضغط للتحديث</b>';
-  (document.body||document.documentElement).appendChild(bar);
-  var newSig=null,reloading=false,KEY="qml_sigs";
-  function show(){bar.className="show"}
-  function recent(){try{return Date.now()-(+localStorage.getItem("qml_upd_at")||0)<600000}catch(e){return false}}
-  /* قائمة التواقيع اللي شفناها قبل كده — لو السيرفر رجّع توقيع معروف ما نطلع رسالة */
-  function known(){try{var a=JSON.parse(localStorage.getItem(KEY)||"[]");var o=localStorage.getItem("qml_etag");if(o&&a.indexOf(o)<0)a.push(o);return a}catch(e){return []}}
-  function remember(s){try{if(!s)return;var a=known().filter(function(x){return x!==s});a.push(s);localStorage.setItem(KEY,JSON.stringify(a.slice(-10)));localStorage.setItem("qml_etag",s)}catch(e){}}
-  function sig(r){return r.headers.get("etag")||r.headers.get("last-modified")||""}
-  function head(){return fetch(location.pathname,{method:"HEAD",cache:"no-store"})}
-  function saveSig(){try{return head().then(function(r){remember(sig(r))}).catch(function(){})}catch(e){return Promise.resolve()}}
-  function applyUpdate(){
-    if(reloading)return;reloading=true;
-    try{localStorage.setItem("qml_upd_at",String(Date.now()))}catch(e){}
-    remember(newSig);
-    saveSig();
-    var done=false;function go(){if(done)return;done=true;setTimeout(function(){location.reload()},200)}
-    setTimeout(go,8000);
-    navigator.serviceWorker.addEventListener("message",function(e){if(e.data==="REFRESHED")go()});
-    navigator.serviceWorker.getRegistration().then(function(r){
-      if(r&&r.waiting)r.waiting.postMessage("SKIP_WAITING");
-      var w=r&&(r.active||r.waiting);if(w)w.postMessage("REFRESH");else go();
-      return r&&r.update();
-    }).catch(function(){go()});
-  }
-  bar.onclick=applyUpdate;
-
-  /* الفحص الوحيد اللي يظهر الرسالة: توقيع الصفحة على السيرفر جديد فعلاً (ما شفناه قبل) */
-  function check(){
-    if(!navigator.onLine)return;
-    head().then(function(r){
-      var s=sig(r);if(!s)return;
-      var k=known();
-      if(!k.length||recent()){remember(s);return}
-      if(k.indexOf(s)<0){newSig=s;show()}
-    }).catch(function(){});
-  }
-
-  /* تحديث ملف sw.js نفسه — بس ما نعرض الرسالة بسببه، نعمل الفحص أعلاه */
-  navigator.serviceWorker.register("sw.js").then(function(reg){
-    reg.addEventListener("updatefound",function(){
-      var w=reg.installing;if(!w)return;
-      w.addEventListener("statechange",function(){
-        if(w.state==="installed"&&navigator.serviceWorker.controller)check();
-      });
-    });
-    setInterval(function(){reg.update().catch(function(){})},30*60*1000);
-  }).catch(function(){});
-
-  addEventListener("load",function(){setTimeout(check,3000)});
-  document.addEventListener("visibilitychange",function(){if(!document.hidden)check()});
-  setInterval(check,10*60*1000);
-})();
-</script>
+<script>if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})}</script>
 <script>document.write(__B[26])</script>
 <script id="kawaii-js">(function(){
 var ORIG=null,wasSkin=null,SLOTS=[[[1.117, 1.292], [1.117, 3.673], [3.511, 1.292], [3.511, 3.673]], [[1.263, 10.351], [1.263, 12.708], [3.669, 10.351], [3.669, 12.708]], [[10.1, 10.29], [10.1, 12.708], [12.531, 10.29], [12.531, 12.708]], [[10.246, 1.268], [10.246, 3.673], [12.652, 1.268], [12.652, 3.673]]];
